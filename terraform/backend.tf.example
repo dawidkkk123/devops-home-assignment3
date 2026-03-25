@@ -1,9 +1,18 @@
 # Rename to backend.tf and uncomment after creating the GCS bucket.
 # terraform init -backend-config="bucket=YOUR_BUCKET" -backend-config="prefix=payment-api/dev"
+#
+# Create the bucket first (once only):
+#   gcloud storage buckets create gs://tfstate-YOUR_PROJECT \
+#     --location=europe-west1 --uniform-bucket-level-access
+#
+# OR pass inline without creating backend.tf:
+#   terraform init \
+#     -backend-config="bucket=tfstate-YOUR_PROJECT" \
+#     -backend-config="prefix=payment-api/state"
 
-# terraform {
-#   backend "gcs" {
-#     bucket = "your-terraform-state-bucket"
-#     prefix = "payment-api/dev"
-#   }
-# }
+terraform {
+  backend "gcs" {
+    bucket = "tfstate-YOUR_PROJECT_ID"   # <- replace
+    prefix = "payment-api/state"
+  }
+}

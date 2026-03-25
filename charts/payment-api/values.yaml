@@ -1,18 +1,22 @@
 # Default values for payment-api. Override in values-dev.yaml / values-staging.yaml.
 
-replicaCount: 1
+replicaCount: 2
 
 image:
   repository: ""   # e.g. REGION-docker.pkg.dev/PROJECT/REPO/payment-api
-  tag: ""        # e.g. from github.sha
+  tag: "latest"    # e.g. from github.sha
   pullPolicy: IfNotPresent
 
 nameOverride: ""
 fullnameOverride: "payment-api"
 
 serviceAccount:
-  create: true
-  name: ""       # KSA name; annotate with GSA for Workload Identity
+  # KSA name; annotate with GSA for Workload Identity
+  # Created by Terraform – must match var.kubernetes_sa_name
+  # create: false means Helm does not create it – Terraform owns it
+  create: false
+  name: "payment-api-sa"
+  annotations: {}
 
 service:
   type: ClusterIP
@@ -21,16 +25,67 @@ service:
 ingress:
   enabled: false
 
-# Health and tracing: ensure app exposes /health and sends traces.
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "256Mi"
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+env:
+  GCP_PROJECT_ID: ""
+  SECRET_NAME: "payment-api-key"
+
+# Health and tracing: app exposes /health (liveness) and /ready (readiness)
 livenessProbe:
   httpGet:
     path: /health
     port: http
   initialDelaySeconds: 10
-  periodSeconds: 10
+  periodSeconds: 15
+  failureThreshold: 3
+
 readinessProbe:
   httpGet:
-    path: /health
+    path: /ready
     port: http
   initialDelaySeconds: 5
-  periodSeconds: 5
+  periodSeconds: 10
+  failureThreshold: 3
+
+podAnnotations:
+  prometheus.io/scrape: "false"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  fsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# Uses "app:" label to match the selector in service.yaml and deployment.yaml
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+    whenUnsatisfiable: DoNotSchedule
+    labelSelector:
+      matchLabels:
+        app: payment-api
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

@@ -1,0 +1,24 @@
+# Staging overrides
+replicaCount: 2
+
+image:
+  repository: ""
+  tag: ""
+
+env:
+  GCP_PROJECT_ID: ""
+  SECRET_NAME: "payment-api-key"
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "256Mi"
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70

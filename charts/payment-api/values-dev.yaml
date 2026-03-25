@@ -1,3 +1,24 @@
 # Dev overrides (example)
 replicaCount: 1
-# image.tag set by pipeline
+
+image:
+  repository: ""   # pipeline sets: --set image.repository=...
+  tag: ""          # pipeline sets: --set image.tag=$GITHUB_SHA
+
+env:
+  GCP_PROJECT_ID: ""
+  SECRET_NAME: "payment-api-key"
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    cpu: "200m"
+    memory: "128Mi"
+
+autoscaling:
+  enabled: false
+
+# Disable zone spread for single-node dev clusters
+topologySpreadConstraints: []

@@ -1,9 +1,22 @@
 # Copy to terraform.tfvars and fill in. Do not commit terraform.tfvars.
 # Required for GCS backend: create the bucket and set prefix as needed.
 
-project_id = "your-gcp-project-id"
-region     = "europe-west1"
+project_id        = "your-gcp-project-id"
+region            = "europe-west1"
 
 # GCS backend (create bucket first, then uncomment in backend.tf or pass -backend-config)
 # backend_bucket = "your-terraform-state-bucket"
 # backend_prefix = "payment-api/dev"
+
+network_name      = "payment-api-vpc"
+cluster_name      = "payment-api-cluster"
+master_ipv4_cidr  = "172.16.0.0/28"
+node_machine_type = "e2-standard-2"
+min_node_count    = 1
+max_node_count    = 3
+k8s_namespace     = "payment-api"
+ksa_name          = "payment-api-sa"
+gsa_name          = "payment-api-sa"
+secret_id         = "payment-api-key"
+uptime_check_host = "payment-api.example.com"
+alert_email       = "oncall@example.com"

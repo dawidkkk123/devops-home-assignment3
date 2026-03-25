@@ -1,0 +1,16 @@
+**/.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfstate.lock.info
+terraform/.terraform.lock.hcl
+terraform/terraform.tfvars
+terraform/backend.tf
+terraform/tfplan
+terraform/plan_output.txt
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+output.txt
